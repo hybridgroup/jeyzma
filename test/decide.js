@@ -1,5 +1,6 @@
 // decide.js runs Jeyzma in Node without a browser.
 // DecideMany must match Decide in the exact mode, and --expect lists the answers.
+// lfm3-d1 reads its questions in one pass, so there it only checks the answers.
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -32,6 +33,47 @@ const request = process.argv.includes("--request");
 if (!modelFile || (!configFile && readout !== "gguf")) {
   console.error("give a model with --model and its config with --config, or use --readout gguf");
   process.exit(2);
+}
+
+// decisionType returns the <arch>.decision.type value of a GGUF file, or "".
+function decisionType(buf) {
+  if (buf.toString("latin1", 0, 4) !== "GGUF") {
+    return "";
+  }
+  const sizes = { 0: 1, 1: 1, 2: 2, 3: 2, 4: 4, 5: 4, 6: 4, 7: 1, 10: 8, 11: 8, 12: 8 };
+  let off = 16;
+  const u32 = () => ((off += 4), buf.readUInt32LE(off - 4));
+  const u64 = () => ((off += 8), Number(buf.readBigUInt64LE(off - 8)));
+  const str = () => {
+    const n = u64();
+    off += n;
+    return buf.toString("utf8", off - n, off);
+  };
+  const skip = (type) => {
+    if (type === 8) {
+      str();
+    } else if (type === 9) {
+      const t = u32();
+      const n = u64();
+      if (t in sizes) {
+        off += n * sizes[t];
+      } else {
+        for (let i = 0; i < n; i++) skip(t);
+      }
+    } else {
+      off += sizes[type];
+    }
+  };
+  const count = u64();
+  for (let i = 0; i < count; i++) {
+    const key = str();
+    const type = u32();
+    if (type === 8 && key.endsWith(".decision.type")) {
+      return str();
+    }
+    skip(type);
+  }
+  return "";
 }
 
 // toRequest turns the state and the questions into a TypeSafe /v1/systemone request.
@@ -108,7 +150,12 @@ async function main() {
   globalThis.yzmaBackend = mt ? "cpu-threads" : "cpu";
 
   llamaModule.FS.mkdirTree("/models");
-  llamaModule.FS.writeFile("/models/decide.gguf", fs.readFileSync(modelFile));
+  const modelData = fs.readFileSync(modelFile);
+  const packed = ["lfm3-d1", "lfm3-d1-omni"].includes(decisionType(modelData));
+  llamaModule.FS.writeFile("/models/decide.gguf", modelData);
+  if (packed) {
+    console.log("[test] lfm3-d1 reads its questions in one pass, so DecideMany can differ from Decide");
+  }
 
   require(path.join(dir, "wasm_exec.js"));
 
@@ -145,7 +192,7 @@ async function main() {
   manyOut.result.forEach((r, i) => {
     const alone = oneOut[i].result;
     const same = r.probabilities.every((p, k) => p === alone.probabilities[k]);
-    if (manyMode === "exact" && !same) {
+    if (manyMode === "exact" && !same && !packed) {
       console.error("question " + i + ": DecideMany and Decide differ in the exact mode");
       failed = true;
     }

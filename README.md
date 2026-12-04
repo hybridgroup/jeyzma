@@ -183,14 +183,16 @@ The Go program sets these functions for `worker.js`.
 ## The test
 
 The test asks three questions in Node, without a browser. It fails when
-`DecideMany` and `Decide` differ in exact mode. `--request` also sends the
-questions as a `/v1/systemone` request and fails when the answers differ from
-`DecideMany`. `--both` turns on both orders.
+`DecideMany` and `Decide` differ in exact mode. lfm3-d1 reads its questions in
+one pass, so one answer depends on the others and the test skips this check for
+it. `--request` also sends the questions as a `/v1/systemone` request and fails
+when the answers differ from `DecideMany`. `--both` turns on both orders.
 
 ```
 make test READOUT=gguf MODEL=~/models/Julia-1-Q8_0.gguf TEST_FLAGS="--request"
 make test READOUT=gguf MODEL=~/models/Laya-Q8_0.gguf
 make test READOUT=gguf MODEL=~/models/d1-3B-Q4_K_M.gguf
+make test READOUT=gguf MODEL=~/models/d1-2B-Q8_0.gguf TEST_FLAGS="--expect billing,true"
 make test MODEL=~/models/Jev-Style-0.8B-Decision-v3-Q4_K_M.gguf \
   CONFIG=~/models/readout_config.json TEST_FLAGS="--expect billing,true"
 make test READOUT=jevk5 MODEL=~/models/jevk5-2b-v0.2-Q8_0.gguf \
