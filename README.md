@@ -43,13 +43,17 @@ make serve
 Open <http://localhost:8080>, click **Load**, and wait for the model to
 download. The page keeps the model in the browser storage, so the next visit loads it without downloading it again. Then click **Decide**.
 
-The list has six models.
+The list has ten models.
 
 | Model | Size | Readout | Config |
 | --- | --- | --- | --- |
 | [Julia-1](https://huggingface.co/ggml-org/Julia-1-GGUF) | approximately 170 MB | `gguf` | none |
+| [d1-omni 600M](https://huggingface.co/LiquidAI/d1-omni-600M-GGUF) | approximately 410 MB | `gguf` | none |
 | [Laya](https://huggingface.co/ggml-org/Laya-GGUF) | approximately 450 MB | `gguf` | none |
+| [vllm-d3 edge](https://huggingface.co/ggml-org/vllm-d3-edge-GGUF) | approximately 810 MB | `gguf` | none |
+| [d1 2B](https://huggingface.co/LiquidAI/d1-2B-GGUF) | approximately 1.1 GB | `gguf` | none |
 | [d1 3B](https://huggingface.co/LiquidAI/d1-3B-GGUF) | approximately 1.7 GB | `gguf` | none |
+| [d1 Omni 2B](https://huggingface.co/LiquidAI/d1-Omni-2B-GGUF) | approximately 1.8 GB | `gguf` | none |
 | [Jev-Style 0.8B Decision v3](https://huggingface.co/chaoliangUNSW/Jev-Style-0.8B-Decision-v3-GGUF) | approximately 530 MB | `jev` | `readout_config.json` |
 | [JevK5 2B v0.2](https://huggingface.co/alibiserikbay/JevK5-GGUF) | approximately 2.0 GB | `jevk5` | `jevk5_config.json` |
 | [decider 0.8B](https://huggingface.co/mradermacher/decider-0.8b-GGUF) | approximately 530 MB | `decider` | `decider_config.json` |
@@ -57,8 +61,8 @@ The list has six models.
 A `gguf` model holds its readout, prompt template, and temperatures in the
 GGUF file, as converted for the llama-server `/v1/systemone` API. It loads with
 `decide.Open` and needs no config. The others need their config file too.
-Lev, OpenJev, Kev, Clef, and pplx-decider also load as `gguf`, but their files
-are larger than 2 GB, the most a browser can hold.
+The two omni models also read images, but the page sends them text only. Lev, OpenJev, Kev, Clef, and pplx-decider also load as `gguf`, but their
+files are larger than 2 GB, the most a browser can hold.
 
 Choose **Another model** to enter your own model URL, config URL, and readout.
 Any URL works if the host sends CORS headers. Hugging Face does.
@@ -193,6 +197,9 @@ make test READOUT=gguf MODEL=~/models/Julia-1-Q8_0.gguf TEST_FLAGS="--request"
 make test READOUT=gguf MODEL=~/models/Laya-Q8_0.gguf
 make test READOUT=gguf MODEL=~/models/d1-3B-Q4_K_M.gguf
 make test READOUT=gguf MODEL=~/models/d1-2B-Q8_0.gguf TEST_FLAGS="--expect billing,true"
+make test READOUT=gguf MODEL=~/models/d1-omni-600M-Q8_0.gguf
+make test READOUT=gguf MODEL=~/models/d1-Omni-2B-Q8_0.gguf
+make test READOUT=gguf MODEL=~/models/vllm-d3-edge-Q8_0.gguf
 make test MODEL=~/models/Jev-Style-0.8B-Decision-v3-Q4_K_M.gguf \
   CONFIG=~/models/readout_config.json TEST_FLAGS="--expect billing,true"
 make test READOUT=jevk5 MODEL=~/models/jevk5-2b-v0.2-Q8_0.gguf \

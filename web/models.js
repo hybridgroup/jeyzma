@@ -8,14 +8,38 @@ const MODELS = [
     readout: "gguf",
   },
   {
+    name: "d1-omni 600M (410 MB, no config)",
+    url: "https://huggingface.co/LiquidAI/d1-omni-600M-GGUF/resolve/main/d1-omni-600M-Q8_0.gguf",
+    config: "",
+    readout: "gguf",
+  },
+  {
     name: "Laya (450 MB, no config)",
     url: "https://huggingface.co/ggml-org/Laya-GGUF/resolve/main/Laya-Q8_0.gguf",
     config: "",
     readout: "gguf",
   },
   {
+    name: "vllm-d3 edge (810 MB, no config)",
+    url: "https://huggingface.co/ggml-org/vllm-d3-edge-GGUF/resolve/main/vllm-d3-edge-Q8_0.gguf",
+    config: "",
+    readout: "gguf",
+  },
+  {
+    name: "d1 2B (1.1 GB, no config)",
+    url: "https://huggingface.co/LiquidAI/d1-2B-GGUF/resolve/main/d1-2B-Q4_K_M.gguf",
+    config: "",
+    readout: "gguf",
+  },
+  {
     name: "d1 3B (1.7 GB, no config)",
     url: "https://huggingface.co/LiquidAI/d1-3B-GGUF/resolve/main/d1-3B-Q4_K_M.gguf",
+    config: "",
+    readout: "gguf",
+  },
+  {
+    name: "d1 Omni 2B (1.8 GB, no config)",
+    url: "https://huggingface.co/LiquidAI/d1-Omni-2B-GGUF/resolve/main/d1-Omni-2B-Q8_0.gguf",
     config: "",
     readout: "gguf",
   },
